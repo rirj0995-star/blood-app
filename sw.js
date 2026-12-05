@@ -1,6 +1,6 @@
 // ব্লাড ডোনার অ্যাপ: অফলাইন ক্যাশ (service worker)
 // অ্যাপের নতুন ভার্সন দিলে নিচের V এর সংখ্যা বাড়িয়ে দিন (যেমন v2, v3)
-const V='bd-offline-v1';
+const V='bd-offline-v2';
 const CDN=[
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
@@ -43,4 +43,14 @@ self.addEventListener('fetch',e=>{
   if(!same&&!CDN.includes(r.url))return; // Firebase ডেটা/লগইন সরাসরি নেটে যাবে
   if(r.mode==='navigate'||(same&&u.pathname.endsWith('.html')))e.respondWith(netFirst(r));
   else e.respondWith(swr(r));
+});
+
+// নোটিফিকেশনে চাপ দিলে অ্যাপ খুলবে
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const url=(e.notification.data&&e.notification.data.url)||'./';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
+    for(const c of l){if('focus' in c)return c.focus()}
+    return self.clients.openWindow(url);
+  }));
 });
