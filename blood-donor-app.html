@@ -341,6 +341,15 @@ async function login(){if(!navigator.onLine)return aerr(NEEDNET);const ph=($('#l
 async function setPin(){if(!navigator.onLine)return alert(NEEDNET);const p=$('#pn').value;if(!/^\d{4,6}$/.test(p))return alert('পিন ৪-৬ ডিজিটের সংখ্যা হতে হবে');
   try{const cid=await H(ME.phone+':'+p);if((await db.collection('creds').doc(cid).get()).exists)return alert('এই পিন নেওয়া যাচ্ছে না, অন্য পিন দিন');
     await db.collection('creds').doc(cid).set({uid:U.uid,phone:ME.phone});await db.collection('users').doc(U.uid).update({pin:true});ME.pin=true;render();alert('পিন সেট হয়েছে। মনে রাখুন।')}catch(x){alert('সমস্যা: '+x.message)}}
+async function logout(){
+  if(adm())return alert('অ্যাডমিন অ্যাকাউন্ট থেকে লগআউট করা যাবে না। লগআউট করলে অ্যাডমিন ক্ষমতা আর ফিরে পাবেন না।');
+  if(!navigator.onLine)return alert(NEEDNET);
+  if(!ME.pin)return alert('আগে এই পেজে একটা পিন সেট করুন। পিন ছাড়া লগআউট করলে আর ঢুকতে পারবেন না।');
+  if(!confirm('লগআউট করবেন?\nআবার ঢুকতে আপনার নাম্বার ও পিন লাগবে। আগের ব্যক্তিগত চ্যাট আর দেখা যাবে না। আপনার নাম ও নাম্বার দাতার তালিকায় থেকে যাবে।'))return;
+  try{await auth.signOut()}catch(e){return alert('সমস্যা: '+e.message)}
+  try{localStorage.removeItem('ME_C')}catch(e){}
+  try{await db.terminate();await db.clearPersistence()}catch(e){}
+  location.reload()}
 async function delU(ph){if(!confirm('এই নাম্বারের সব প্রোফাইল মুছবেন?'))return;const s=await db.collection('users').where('phone','==',ph).get();await Promise.all(s.docs.map(d=>d.ref.delete()))}
 
 // ===== নোটিফিকেশন =====
@@ -632,6 +641,7 @@ function meView(){const a=ok(ME);
     ${ME.pin?'':`<div class="card" style="flex-direction:column;align-items:stretch"><b>🔒 পিন সেট করুন</b><small style="color:var(--m)">আনইনস্টল করে আবার ঢুকতে এই পিন লাগবে</small><input id="pn" type="password" inputmode="numeric" maxlength="6" placeholder="৪-৬ ডিজিটের পিন"><button class="p" onclick="setPin()">পিন সংরক্ষণ</button></div>`}
     <button class="p" onclick="openCard()" style="margin-bottom:10px">🪪 আমার ডোনার কার্ড তৈরি করুন</button>
     <button class="p" onclick="shareApp()" style="margin-top:4px">📤 অ্যাপটি বন্ধুদের শেয়ার করুন</button>
+    <button onclick="logout()" style="color:var(--rt)">🚪 লগআউট</button>
     ${adm()?`<div class="card" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:12px;border-color:#ffd24a"><b>🔑 পিন রিসেটের অনুমতি (অ্যাডমিন)</b><small style="color:var(--m)">শুধু তখনই অনুমতি দিন, যখন মেসেজটা সেই নাম্বার থেকেই এসেছে। নাম্বার আর মেসেজের কোড দিন, ১ ঘণ্টার জন্য সে ঢুকতে পারবে।</small><input id="rsph" type="tel" inputmode="tel" maxlength="11" placeholder="01XXXXXXXXX"><input id="rscode" placeholder="মেসেজের কোড"><button class="p" onclick="allowReset()">✅ অনুমতি দিন</button></div>`:''}
     ${adm()?`<div class="card" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:12px;border-color:#ffd24a"><b>📢 পপআপ নোটিশ (অ্যাডমিন)</b><small style="color:var(--m)">এখন: ${CFGP&&CFGP.on?'🟢 চালু':'⚪ বন্ধ'}</small><div class="row"><button class="p" style="margin:0" onclick="openPopupEditor()">✏️ সম্পাদনা</button><button style="margin:0" onclick="togPopup()">${CFGP&&CFGP.on?'বন্ধ করুন':'চালু করুন'}</button></div></div>`:''}
     <p style="color:var(--m);font-size:12px;word-break:break-all">আপনার UID: ${U.uid}</p><div class="card" style="flex-direction:column;align-items:flex-start;margin-top:14px"><b>এই অ্যাপ সম্পর্কে</b><small style="color:var(--m)">রক্তদাতা খোঁজার জন্য এই অ্যাপটি তৈরি করেছেন<br><b style="color:var(--ink)">রুহুল আমিন</b><br>রুহুল আমিন মোবাইল সার্ভিসিং সেন্টার, বানিবহ, রাজবাড়ী</small></div>`}
