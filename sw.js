@@ -1,11 +1,10 @@
 // ব্লাড ডোনার অ্যাপ: অফলাইন ক্যাশ (service worker)
 // অ্যাপের নতুন ভার্সন দিলে নিচের V এর সংখ্যা বাড়িয়ে দিন (যেমন v2, v3)
-const V='bd-offline-v11';
+const V='bd-offline-v10';
 const CDN=[
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js'
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
 ];
 const LOCAL=['./','./blood-donor-app.html','./manifest.json','./icon-192.png','./dalal-alert.jpg'];
 
